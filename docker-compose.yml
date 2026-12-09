@@ -1,0 +1,23 @@
+# Local infrastructure. The backend and frontend run on the host for fast
+# iteration (see README); only PostgreSQL runs here.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: solana-sniper-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sniper}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (cp .env.example .env)}
+      POSTGRES_DB: ${POSTGRES_DB:-sniper}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sniper} -d ${POSTGRES_DB:-sniper}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+volumes:
+  pgdata:
